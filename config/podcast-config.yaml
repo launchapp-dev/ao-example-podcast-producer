@@ -1,0 +1,62 @@
+show:
+  name: "Builders & Breakers"
+  tagline: "Real talk about what it takes to build things that matter"
+  host: "Alex Rivera"
+  co_host: null  # set to a name if you have a co-host
+
+  # Content settings
+  vertical: "technology"
+  sub_verticals:
+    - startups
+    - software engineering
+    - product
+    - founder stories
+
+  audience:
+    primary: "early-stage founders and startup engineers"
+    secondary: "senior engineers considering the leap to founding"
+    knowledge_level: "practitioner"  # not beginner, assumes technical literacy
+    motivations:
+      - "tactical advice for building companies"
+      - "honest takes on startup failures and pivots"
+      - "technical architecture decisions at scale"
+
+  # Format settings
+  tone: "conversational"              # conversational | formal | comedy | interview
+  format: "solo"                      # solo | interview | panel | debate
+  episode_length_minutes: 35          # target episode length
+  segment_count: 3                    # number of main content segments
+  language: "en"
+
+  # Branding
+  intro_music_description: "upbeat lo-fi with a tech/startup vibe, 10 seconds"
+  outro_music_description: "same theme, fades out over 15 seconds"
+  catchphrase: "Build fast, learn faster."
+
+  # Distribution
+  rss_feed_url: "[RSS_FEED_URL]"
+  website_url: "[PODCAST_WEBSITE_URL]"
+  social_handles:
+    twitter: "@buildersbreakers"
+    linkedin: "builders-and-breakers-podcast"
+    instagram: "@buildersbreakers"
+
+  # Publishing
+  publish_day: "Thursday"
+  publish_time: "06:00"
+  timezone: "America/New_York"
+  episode_numbering: "sequential"  # sequential | seasonal
+
+  # Content policy
+  explicit: false
+  profanity: minimal              # none | minimal | allowed
+  topics_to_avoid:
+    - partisan politics
+    - cryptocurrency speculation
+    - get-rich-quick schemes
+
+  # SEO
+  primary_category: "Technology"
+  apple_podcasts_category: "Technology"
+  spotify_category: "Technology"
+  language_code: "en-US"

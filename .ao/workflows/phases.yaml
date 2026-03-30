@@ -1,0 +1,181 @@
+phases:
+  - id: topic-research
+    type: agent
+    agent_ref: topic-researcher
+    title: "Research episode topic and produce episode brief"
+    directive: |
+      Research a compelling podcast episode topic and produce a complete episode brief.
+
+      Step 1: Read config/podcast-config.yaml to understand the show format, target audience, and tone.
+      Step 2: If the task description specifies a topic, research that topic deeply. If no topic is
+              specified, use your research tools to discover 3 trending topics relevant to the show's
+              vertical, then select the strongest one using sequential-thinking.
+      Step 3: Gather source material — find 5-10 authoritative sources (articles, studies, interviews)
+              that support the chosen angle. Include a brief (1-sentence) summary of each source.
+      Step 4: Identify 5-7 key talking points that form the backbone of the episode.
+      Step 5: Write the complete episode brief to output/episode-brief.md using this structure:
+              ## Episode Topic
+              ## Unique Angle
+              ## Target Audience Relevance
+              ## Key Talking Points (numbered list)
+              ## Source Material (table: Source | URL | Key Insight)
+              ## Suggested Segment Structure
+    output_contract:
+      files:
+        - path: output/episode-brief.md
+          required: true
+          min_length: 800
+
+  - id: scriptwriting
+    type: agent
+    agent_ref: scriptwriter
+    title: "Write the full episode script"
+    directive: |
+      Write a complete, production-ready podcast episode script.
+
+      Step 1: Read output/episode-brief.md to understand the topic, angle, and talking points.
+      Step 2: Read config/podcast-config.yaml for show format (episode length, tone, host name).
+      Step 3: Read templates/script-template.md for the expected structure and formatting conventions.
+      Step 4: If output/review-feedback.md exists, read it thoroughly — this is a rework pass, and
+              you must address EVERY piece of feedback before writing the revised script.
+      Step 5: Write the complete script to output/script.md targeting 4,500-6,000 words with:
+              - Cold open (hook, no intro music yet)
+              - Intro segment with music cue
+              - 3-4 main content segments with [SEGMENT BREAK] markers
+              - Transitions between segments
+              - Outro with CTA and next episode teaser
+              Use [HOST:], [TIMESTAMP: ~Xm], [SOUND CUE: X], and [SEGMENT BREAK] markers.
+    output_contract:
+      files:
+        - path: output/script.md
+          required: true
+          min_length: 4000
+    retry_policy:
+      max_attempts: 2
+      on_failure: continue
+
+  - id: show-notes
+    type: agent
+    agent_ref: show-notes-writer
+    title: "Write show notes with timestamps and resource links"
+    directive: |
+      Create comprehensive, SEO-optimized show notes for this episode.
+
+      Step 1: Read output/script.md in full — you need to know every topic, resource, and quote.
+      Step 2: Read output/episode-brief.md for the source links gathered during research.
+      Step 3: Read templates/show-notes-template.md for the expected format.
+      Step 4: If output/review-feedback.md exists, read it — address any show-notes feedback.
+      Step 5: Write show notes to output/show-notes.md including:
+              - Episode summary (2-3 punchy sentences)
+              - Key takeaways (5-7 bullets)
+              - Timestamps for every major topic shift
+              - Resources & links table
+              - 2-3 pull quotes as blockquotes
+              - [PLACEHOLDER: Related Episodes] section
+      Timestamps must correspond to actual content in the script. Do not invent timestamps.
+    output_contract:
+      files:
+        - path: output/show-notes.md
+          required: true
+          min_length: 600
+
+  - id: content-review
+    type: agent
+    agent_ref: content-reviewer
+    title: "Review script and show notes — advance or rework"
+    directive: |
+      Perform a thorough editorial review of the episode script and show notes.
+
+      Step 1: Read output/script.md completely.
+      Step 2: Read output/show-notes.md completely.
+      Step 3: Read output/episode-brief.md to verify the content delivered on the episode's promise.
+      Step 4: Read config/podcast-config.yaml and config/style-guide.md for quality standards.
+
+      Evaluate the content on: narrative flow, audience engagement, accuracy, segment balance,
+      show notes quality, and format compliance per the style guide.
+
+      If the content meets all standards: output verdict = advance
+      If there are critical issues: output verdict = rework
+        - Write specific, actionable feedback to output/review-feedback.md
+        - Number each issue; specify file, location, and exact fix needed
+        - Do NOT write vague feedback like "improve the writing"
+
+      Your verdict decision determines the next phase in the workflow.
+    decision_contract:
+      verdicts:
+        - advance
+        - rework
+      default_verdict: rework
+    retry_policy:
+      max_attempts: 1
+
+  - id: social-media
+    type: agent
+    agent_ref: social-media-manager
+    title: "Create platform-specific social media promotional content"
+    directive: |
+      Produce a complete set of social media promotional assets for this episode.
+
+      Step 1: Read output/script.md to find the best quotes, insights, and moments.
+      Step 2: Read output/show-notes.md for the key takeaways and episode summary.
+      Step 3: Read config/podcast-config.yaml for the show name, social handles, and brand voice.
+
+      Create and write to output/social-posts.md with clearly labeled sections:
+      ## Twitter/X Thread (3-5 tweets, 280 chars max each)
+      ## LinkedIn Post (150-250 words)
+      ## Instagram Caption (with image suggestion + hashtags)
+      ## Newsletter Blurb (3-4 sentences)
+      ## Audiogram Quotes (3 best pull quotes with approximate timestamps)
+
+      All content must feel native to each platform. No generic "new episode" openers.
+      Use [EPISODE_URL] as a placeholder where the final URL will be inserted.
+    output_contract:
+      files:
+        - path: output/social-posts.md
+          required: true
+          min_length: 500
+
+  - id: seo-metadata
+    type: agent
+    agent_ref: seo-producer
+    title: "Generate SEO metadata, titles, descriptions, and RSS feed entry"
+    directive: |
+      Produce all SEO and distribution metadata for this episode.
+
+      Step 1: Read output/script.md for topic, talking points, and keywords.
+      Step 2: Read output/show-notes.md for the structured content summary.
+      Step 3: Read config/podcast-config.yaml for show category, language, and distribution settings.
+
+      Write all metadata to two files:
+      1. output/metadata.yaml — structured YAML with: episode_title (3 options + recommended),
+         short_description, full_description, tags (list), rss_entry (title, description, pubDate
+         placeholder, duration placeholder, explicit, episodeType)
+      2. output/episode-package.md — human-readable summary of all metadata for the producer,
+         including which title to use and why, and a copy-paste ready RSS entry.
+
+      Prioritize searchable, natural-language title options. Front-load keywords in descriptions.
+    output_contract:
+      files:
+        - path: output/metadata.yaml
+          required: true
+        - path: output/episode-package.md
+          required: true
+
+  - id: package-ready
+    type: command
+    title: "Verify all output files are present and report word counts"
+    command: |
+      echo "=== Podcast Production Package ===" && \
+      echo "" && \
+      echo "--- File inventory ---" && \
+      ls -la output/ && \
+      echo "" && \
+      echo "--- Word counts ---" && \
+      wc -w output/script.md output/show-notes.md output/social-posts.md output/episode-package.md && \
+      echo "" && \
+      echo "--- Script preview (first 10 lines) ---" && \
+      head -10 output/script.md && \
+      echo "" && \
+      echo "Episode package complete."
+    retry_policy:
+      max_attempts: 2

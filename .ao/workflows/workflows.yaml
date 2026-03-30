@@ -1,0 +1,42 @@
+default_workflow_ref: produce-episode
+
+workflows:
+  - id: produce-episode
+    name: "Produce Episode"
+    description: >
+      Full podcast episode production pipeline — from topic research through script writing,
+      show notes, editorial review, social media promotion, and SEO metadata.
+      Includes a rework loop on content review and a promotion sub-workflow.
+    phases:
+      - phase_ref: topic-research
+      - phase_ref: scriptwriting
+      - phase_ref: show-notes
+      - phase_ref: content-review
+        on_verdict:
+          rework:
+            target: scriptwriting
+            max_reworks: 2
+            reason: "Content review failed — returning to scriptwriting with reviewer feedback"
+          advance:
+            target: promote
+    post_success:
+      - command: echo "=== Episode Ready for Publishing ==="
+      - command: echo "Script:" && wc -w output/script.md
+      - command: echo "Show notes:" && wc -l output/show-notes.md
+      - command: echo "Social posts:" && ls -la output/social-posts.md
+      - command: echo "Metadata:" && cat output/metadata.yaml
+      - command: ls -la output/
+
+  - id: promote
+    name: "Promote Episode"
+    description: >
+      Reusable promotion sub-workflow — generates social media content and SEO metadata
+      for any episode. Can be triggered independently to re-promote archived episodes.
+    phases:
+      - phase_ref: social-media
+      - phase_ref: seo-metadata
+      - phase_ref: package-ready
+    post_success:
+      - command: echo "=== Promotion Package Complete ==="
+      - command: echo "Social posts ready:" && wc -l output/social-posts.md
+      - command: echo "Metadata ready:" && cat output/metadata.yaml | head -20

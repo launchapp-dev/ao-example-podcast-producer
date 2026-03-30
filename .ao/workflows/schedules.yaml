@@ -1,0 +1,22 @@
+schedules:
+  - id: weekly-episode
+    description: "Weekly episode production — runs every Wednesday at 10am"
+    cron: "0 10 * * 3"
+    workflow_ref: produce-episode
+    subject: "weekly-episode"
+    title: "Weekly Episode Production"
+    description_body: >
+      Automated weekly podcast episode production. Researcher discovers the most relevant trending
+      topic for this week, scriptwriter produces a full episode, reviewer validates quality, and
+      promotion assets are generated automatically.
+
+  - id: monthly-repromote
+    description: "Monthly re-promotion of the best past episode — first of each month at 2pm"
+    cron: "0 14 1 * *"
+    workflow_ref: promote
+    subject: "repromote-best-episode"
+    title: "Monthly Re-Promotion Run"
+    description_body: >
+      Re-generate fresh social media and SEO content for a top-performing past episode.
+      The social-media-manager creates new angle posts for current platform trends.
+      Run from within an archived episode directory.

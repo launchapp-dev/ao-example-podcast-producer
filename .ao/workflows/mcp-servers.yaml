@@ -1,0 +1,10 @@
+mcp_servers:
+  - id: filesystem
+    package: "@modelcontextprotocol/server-filesystem"
+    description: Read and write files — scripts, show notes, episode briefs, configs, output assets
+    args:
+      - "."
+
+  - id: sequential-thinking
+    package: "@modelcontextprotocol/server-sequential-thinking"
+    description: Structured step-by-step reasoning for topic selection and editorial review decisions
